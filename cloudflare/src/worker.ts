@@ -117,6 +117,17 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       );
     }
     if (error instanceof Error) {
+      // Raw database errors are not player copy (a D1 bound-variable
+      // failure once reached the game-over panel verbatim). Log the
+      // detail server-side and return a retryable message instead;
+      // the client's retry is idempotent, so it cannot double-count.
+      if (/D1_ERROR|SQLITE_ERROR|too many SQL variables/i.test(error.message)) {
+        console.error("Database error in action", actionName, error);
+        return json(
+          { error: "The score database hiccuped. Please retry — retrying is safe and can't double-count." },
+          500,
+        );
+      }
       // Action errors are written for players (expired session,
       // replay, validation failure) — surface them as-is.
       return json({ error: error.message }, 400);

@@ -28,6 +28,7 @@
     "deploy": "npm run build && wrangler d1 migrations apply starfall-db --remote && wrangler deploy",
     "dev": "wrangler dev",
     "smoke": "node scripts/smoke.mjs",
+    "regression": "node scripts/regression-first-big-run.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "type": "module",

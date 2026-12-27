@@ -98,6 +98,41 @@ function displayName(
 }
 
 /**
+ * Bound-variable budget per SQL statement.
+ *
+ * D1 caps bound parameters at 100 per statement -- far below local
+ * SQLite/libSQL -- and this code runs on D1 both on Cloudflare and
+ * on the Space's shared-link runtime. A first big run can unlock
+ * 20+ achievements at once; inserting them in one statement (7
+ * variables per row) blew the cap and the whole save rolled back
+ * with "D1_ERROR: too many SQL variables". Every multi-row insert
+ * is therefore chunked so no statement exceeds 90 bound variables
+ * (12 achievement rows = 84), with the chunks inside the same
+ * atomic batch so integrity/idempotency semantics are unchanged.
+ * All other statements here are single-row or fixed-shape and peak
+ * at ~66 variables (the player_stats upsert); there are no
+ * inArray-style queries. Keep it that way, or chunk through here.
+ */
+const MAX_BOUND_VARIABLES_PER_STATEMENT = 90;
+/** Bound variables per achievements row (7 columns inserted). */
+const ACHIEVEMENT_ROW_VARIABLES = 7;
+
+function chunkByVariableBudget<T>(
+  rows: readonly T[],
+  variablesPerRow: number,
+): T[][] {
+  const size = Math.max(
+    1,
+    Math.floor(MAX_BOUND_VARIABLES_PER_STATEMENT / variablesPerRow),
+  );
+  const chunks: T[][] = [];
+  for (let i = 0; i < rows.length; i += size) {
+    chunks.push(rows.slice(i, i + size));
+  }
+  return chunks;
+}
+
+/**
  * Claims pre-identity rows for the owner, once. Runs/achievements/stats
  * saved before migration 0006 belong to whoever owned the Space then;
  * the first owner action after the migration adopts them atomically.
@@ -492,7 +527,16 @@ async function syncAchievements(
       });
     }
     try {
-      await db.insert(schema.achievements).values(values).onConflictDoNothing();
+      // Chunked for D1's bound-variable cap (see
+      // chunkByVariableBudget); one batch keeps it atomic.
+      const statements: BatchItem<"sqlite">[] = chunkByVariableBudget(
+        values,
+        ACHIEVEMENT_ROW_VARIABLES,
+      ).map((chunk) =>
+        db.insert(schema.achievements).values(chunk).onConflictDoNothing(),
+      );
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
     } catch {
       // View-only access: report the unlocks without persisting them.
     }
@@ -1694,11 +1738,19 @@ export const Actions = {
               },
             }),
         ];
-        if (unlockValues.length > 0) {
+        // Chunked for D1's bound-variable cap (see
+        // chunkByVariableBudget): a first big run unlocking 15+
+        // achievements would otherwise exceed 100 variables in one
+        // statement and roll back the whole save. The chunks stay
+        // in this same atomic batch.
+        for (const chunk of chunkByVariableBudget(
+          unlockValues,
+          ACHIEVEMENT_ROW_VARIABLES,
+        )) {
           statements.push(
             db
               .insert(schema.achievements)
-              .values(unlockValues.map((u) => u.values))
+              .values(chunk.map((u) => u.values))
               .onConflictDoNothing()
               .returning({ achievementId: schema.achievements.achievementId }),
           );
@@ -1709,11 +1761,17 @@ export const Actions = {
           const [first, ...rest] = statements;
           if (!first) throw new Error("Couldn't save that run.");
           const results = (await db.batch([first, ...rest])) as unknown[];
-          const unlockResult = results[3] as
-            | { achievementId: string }[]
-            | undefined;
+          // Statements 0-2 are the run/session/stats writes; every
+          // statement after that is an achievement-insert chunk.
           insertedUnlockIds = new Set(
-            (unlockResult ?? []).map((r) => r.achievementId),
+            results
+              .slice(3)
+              .flatMap(
+                (chunkResult) =>
+                  (chunkResult as { achievementId: string }[] | undefined) ??
+                  [],
+              )
+              .map((r) => r.achievementId),
           );
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);

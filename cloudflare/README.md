@@ -120,6 +120,12 @@ npm run smoke
 STARFALL_URL=https://starfall.<your-subdomain>.workers.dev npm run smoke
 ```
 
+`npm run regression` (local only, needs the local Worker above)
+replays a first big run unlocking 20 achievements at once — the case
+that once exceeded D1's 100 bound-variable-per-statement cap and
+rolled back the save. Multi-row inserts are chunked to stay under
+that cap; see `chunkByVariableBudget` in `src/server/actions.ts`.
+
 `npm run typecheck` type-checks the client, Worker, and server.
 
 ## How it's put together
@@ -146,6 +152,8 @@ cloudflare/
       theme.css         Dawn/night design system
       game/             Engine: config, logic, live achievements, music
   scripts/smoke.mjs     End-to-end API smoke test
+  scripts/regression-first-big-run.mjs
+                        Local regression test: 20 simultaneous unlocks
 ```
 
 The server and game code are the original Starfall code with only
