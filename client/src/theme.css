@@ -1,0 +1,516 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
+    system-ui, sans-serif;
+}
+
+/* Dawn sky (light) */
+:root {
+  color-scheme: light dark;
+  --bg: #c3cff8;
+  --surface: #f2f5ff;
+  --surface-2: #dde5ff;
+  --inset: #d3dcfc;
+  --chip: #dbe2ff;
+  --text: #171d4d;
+  --dim: #46518c;
+  --border: #8d9ede;
+  --accent: #5b3df0;
+  --accent-2: #7c5cff;
+  --on-accent: #ffffff;
+  --gold: #8f5c00;
+  --gold-fill: #ffc93c;
+  --cyan: #0a6a8f;
+  --cyan-fill: #19b6e6;
+  --rose: #b81f4b;
+  --violet: #5b3df0;
+  --orange: #9c4a00;
+  --bronze: #844a10;
+  --silver: #4c587e;
+  --platinum: #0a6a8f;
+  --danger-fill: #d63d68;
+  --shadow: rgba(35, 42, 110, 0.28);
+  --glow: rgba(91, 61, 240, 0.35);
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+/* Night sky (dark) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1030;
+    --surface: #141c46;
+    --surface-2: #1c2658;
+    --inset: #0e1538;
+    --chip: #1c2658;
+    --text: #eef1ff;
+    --dim: #a7b0dd;
+    --border: #39468c;
+    --accent: #ffd166;
+    --accent-2: #ffb84d;
+    --on-accent: #2a1c00;
+    --gold: #ffd166;
+    --gold-fill: #ffd166;
+    --cyan: #6ee7ff;
+    --cyan-fill: #38c8ee;
+    --rose: #ff8fab;
+    --violet: #c4b5fd;
+    --orange: #ffb26e;
+    --bronze: #eda964;
+    --silver: #ccd5f5;
+    --platinum: #6ee7ff;
+    --danger-fill: #e5486f;
+    --shadow: rgba(0, 0, 0, 0.55);
+    --glow: rgba(255, 209, 102, 0.35);
+  }
+}
+
+@layer base {
+  button,
+  [role="button"],
+  select,
+  summary,
+  input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+
+  button {
+    /* Every button centres its icon + label on one optical baseline,
+       so glyphs (▶ ★ ☀ ♫) never sit high or low against the text. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.12s ease,
+      filter 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* Headings wrap evenly instead of leaving a short orphan line. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  input[type="range"] {
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+@layer components {
+  .font-display {
+    letter-spacing: -0.01em;
+  }
+
+  /* The whole page is a sky: dawn gradient by day, deep night after dark,
+     with a sparse starfield baked into the background layers. */
+  .starfall-shell {
+    background:
+      radial-gradient(1.5px 1.5px at 12% 8%, rgba(255, 255, 255, 0.9), transparent 60%),
+      radial-gradient(1px 1px at 78% 5%, rgba(255, 255, 255, 0.8), transparent 60%),
+      radial-gradient(1.5px 1.5px at 92% 22%, rgba(255, 255, 255, 0.7), transparent 60%),
+      radial-gradient(1px 1px at 30% 18%, rgba(255, 255, 255, 0.65), transparent 60%),
+      radial-gradient(1px 1px at 58% 12%, rgba(255, 255, 255, 0.7), transparent 60%),
+      radial-gradient(1.5px 1.5px at 5% 42%, rgba(255, 255, 255, 0.55), transparent 60%),
+      radial-gradient(1px 1px at 96% 58%, rgba(255, 255, 255, 0.5), transparent 60%),
+      radial-gradient(60% 42% at 18% 0%, rgba(255, 183, 213, 0.55), transparent 70%),
+      radial-gradient(55% 40% at 88% 6%, rgba(140, 170, 255, 0.6), transparent 70%),
+      linear-gradient(180deg, #9db2f2 0%, #bcc9f8 46%, #dbe2ff 100%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .starfall-shell {
+      background:
+        radial-gradient(1.5px 1.5px at 12% 8%, rgba(255, 255, 255, 0.95), transparent 60%),
+        radial-gradient(1px 1px at 78% 5%, rgba(255, 255, 255, 0.85), transparent 60%),
+        radial-gradient(1.5px 1.5px at 92% 22%, rgba(255, 255, 255, 0.8), transparent 60%),
+        radial-gradient(1px 1px at 30% 18%, rgba(255, 255, 255, 0.7), transparent 60%),
+        radial-gradient(1px 1px at 58% 12%, rgba(255, 255, 255, 0.75), transparent 60%),
+        radial-gradient(1.5px 1.5px at 5% 42%, rgba(255, 255, 255, 0.6), transparent 60%),
+        radial-gradient(1px 1px at 96% 58%, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(60% 42% at 18% 0%, rgba(109, 75, 216, 0.38), transparent 70%),
+        radial-gradient(55% 40% at 88% 6%, rgba(14, 127, 168, 0.32), transparent 70%),
+        linear-gradient(180deg, #0a1030 0%, #070b1f 55%, #05081a 100%);
+    }
+  }
+
+  /* Primary action: violet by day, gold by night, always with depth. */
+  .sf-primary {
+    background: linear-gradient(160deg, var(--accent-2), var(--accent));
+    color: var(--on-accent);
+    box-shadow:
+      0 6px 18px var(--glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .sf-cyan {
+    background: linear-gradient(160deg, var(--cyan-fill), var(--cyan));
+    color: #03222f;
+    box-shadow:
+      0 6px 16px rgba(14, 127, 168, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .sf-danger {
+    background: linear-gradient(160deg, var(--danger-fill), var(--rose));
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(182, 31, 75, 0.35);
+  }
+
+  .sf-ghost {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border: 1px solid var(--border);
+    color: var(--text);
+    box-shadow: 0 2px 8px var(--shadow);
+    backdrop-filter: blur(6px);
+  }
+
+  .sf-chip {
+    background: var(--chip);
+    color: var(--dim);
+    border: 1px solid transparent;
+  }
+
+  .sf-chip:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .sf-link {
+    color: var(--dim);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    border-radius: 999px;
+    padding-inline: 0.5rem;
+  }
+
+  .sf-link:hover {
+    color: var(--text);
+  }
+
+  /* Inset card inside a panel (daily hero, settings, achievements won). */
+  .sf-card {
+    background: linear-gradient(165deg, var(--surface-2), var(--inset));
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .sf-daily-card {
+    background:
+      radial-gradient(70% 90% at 85% 0%, rgba(110, 231, 255, 0.35), transparent 70%),
+      linear-gradient(165deg, var(--surface-2), var(--inset));
+    border: 1px solid var(--cyan);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 4px 14px rgba(14, 127, 168, 0.22);
+  }
+
+  .sf-gold-card {
+    background:
+      radial-gradient(70% 90% at 15% 0%, rgba(255, 201, 60, 0.32), transparent 70%),
+      linear-gradient(165deg, var(--surface-2), var(--inset));
+    border: 1px solid var(--gold-fill);
+  }
+
+  /* List row (runs, leaderboard, daily history). */
+  .sf-row {
+    background: var(--inset);
+    border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  }
+
+  .sf-row-you {
+    background: color-mix(in srgb, var(--accent) 18%, var(--inset));
+    border: 1px solid var(--accent);
+  }
+
+  .sf-panel {
+    background: linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--surface) 97%, white),
+      var(--surface)
+    );
+    border: 1px solid var(--border);
+    box-shadow:
+      0 24px 60px var(--shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .sf-glass {
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    box-shadow: 0 4px 16px var(--shadow);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Top HUD: one unified bar instead of two floating boxes with a
+     loose pill between them. Score and hearts are equal cells with
+     the same centred label/value rows; the mode group sits between
+     hairline dividers, vertically centred as a single unit, so no
+     dead space collects under the best-score line. */
+  .sf-hud {
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    box-shadow:
+      0 6px 20px var(--shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+  }
+
+  .sf-hud-centre {
+    border-inline: 1px solid
+      color-mix(in srgb, var(--border) 50%, transparent);
+    background: color-mix(in srgb, var(--surface-2) 42%, transparent);
+  }
+
+  /* Mode pill inside the HUD bar: a quiet chip, not a floating card. */
+  .sf-hud-mode {
+    background: var(--chip);
+    border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .sf-dock {
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Footer dock: peer buttons share the row equally. On phones they
+     wrap four-across and the second row stretches to the same edges
+     instead of huddling in the centre at uneven widths; on wider
+     screens all seven sit in one equal row. */
+  .sf-dock button {
+    flex: 1 1 21%;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+
+  /* The primary action carries the longest label ("▶ Play again"),
+     so it takes a larger share; its peers stay equal to each other. */
+  .sf-dock button:first-child {
+    flex: 1.6 1 30%;
+  }
+
+  @media (min-width: 640px) {
+    .sf-dock button {
+      flex: 1 1 0;
+    }
+
+    .sf-dock button:first-child {
+      flex: 1.8 1 0;
+    }
+  }
+
+  /* Status pill (game-over badges, ranks): one height, one padding,
+     optically centred, whatever label it carries. */
+  .sf-badge {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    padding: 0.375rem 0.875rem;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Uppercase micro-label. The indent repays the trailing letter-
+     spacing so centred labels are optically centred, not shifted
+     half a tracking step left. */
+  .sf-eyebrow {
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Toggles that are on (music, SFX, open overlay) read as lit. */
+  .sf-dock button[aria-pressed="true"]:not(.sf-primary) {
+    border-color: var(--accent);
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 2px 8px var(--shadow);
+    color: var(--text);
+  }
+
+  .sf-progress {
+    background: linear-gradient(90deg, var(--gold-fill), var(--orange));
+  }
+
+  .sf-medallion {
+    background:
+      radial-gradient(65% 65% at 32% 28%, rgba(255, 255, 255, 0.75), transparent 70%),
+      linear-gradient(160deg, var(--gold-fill), var(--orange));
+    color: #3a2400;
+    box-shadow:
+      0 8px 22px rgba(184, 92, 8, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .sf-empty {
+    border: 1.5px dashed var(--border);
+    background: color-mix(in srgb, var(--inset) 65%, transparent);
+  }
+
+  .sf-error {
+    background: color-mix(in srgb, var(--rose) 12%, var(--surface));
+    border: 1px solid var(--rose);
+  }
+
+  .sf-loading-star {
+    display: inline-block;
+    color: var(--gold);
+    animation: starfall-pulse 1s ease-in-out infinite;
+  }
+}
+
+@keyframes starfall-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(-8deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(8deg);
+  }
+}
+
+/* Level / multiplier / countdown banner pop. */
+@keyframes starfall-banner {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  30% {
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.starfall-banner {
+  animation: starfall-banner 0.45s ease-out both;
+}
+
+@keyframes starfall-panel {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.starfall-panel {
+  animation: starfall-panel 0.24s ease-out both;
+}
+
+/* Mid-run achievement toast / hint entrance. */
+@keyframes starfall-toast {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.starfall-toast {
+  animation: starfall-toast 0.25s ease-out both;
+}
+
+/* Short viewports (small phones, landscape): secondary menu copy
+   steps aside so every control stays inside the arena without
+   scrolling. The information remains in the Daily/Scores panels. */
+@media (max-height: 720px) {
+  .sf-hide-short {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfall-banner,
+  .starfall-panel,
+  .starfall-toast,
+  .sf-loading-star {
+    animation: none;
+  }
+
+  button {
+    transition: none;
+  }
+}

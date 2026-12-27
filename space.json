@@ -1,0 +1,8 @@
+{
+  "description": "A complete, competitive-proof arcade game: catch falling stars and comets, dodge shards, grab power-ups, chase best scores across Calm, Classic, and Blitz, play the seeded daily challenge (first attempt ranks), climb this Space's per-player leaderboard, unlock 35 achievements, and listen to generative music. Every run is server-started, single-use, and mathematically validated.",
+  "entry": "client/dist/index.html",
+  "name": "Starfall",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "surprise-web-app"
+}
