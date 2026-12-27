@@ -5,6 +5,18 @@ Space. Move the orb to catch falling golden stars and comets, dodge shards,
 grab power-ups, build streaks, and survive as the sky speeds up level by
 level.
 
+## Play it live / deploy on Cloudflare (free)
+
+The [`cloudflare/`](cloudflare/) folder is a complete public-web
+version of Starfall — same game, daily challenge, leaderboards, and
+achievements — that runs free on Cloudflare Workers + D1 (SQLite).
+Deploying takes about ten minutes in the browser: create a D1
+database named `starfall-db`, paste its Database ID into
+`cloudflare/wrangler.toml`, connect this repo in Cloudflare Workers
+Builds (root directory `cloudflare`), and you get a public
+`*.workers.dev` link anyone can play. Full step-by-step
+instructions: **[cloudflare/README.md](cloudflare/README.md)**.
+
 ## Features
 
 - **Three difficulties** — Calm, Classic, and Blitz, each with its own
@@ -92,6 +104,7 @@ drizzle/                SQL migrations (0001–0007) and journal
 space.json              Muse Space metadata (name, entry, runtime)
 package.json            Dependencies and scripts
 bun.lock                Locked dependency versions
+cloudflare/             Public-web version: Cloudflare Workers + D1 (see its README)
 ```
 
 ## How it runs
@@ -101,11 +114,12 @@ the client, hosts the server actions, and provides the per-Space SQLite
 database the migrations apply to. `space.json` declares the Space name,
 entry point, and runtime.
 
-Note that `@hatch/space-sdk` in `package.json` is provided by the Muse
-runtime environment (it is referenced as a local file dependency there),
-so this snapshot is a faithful source record of the Space rather than a
-standalone deployable web app; there is no independent web server in this
-repository.
+Note that `@hatch/space-sdk` in the root `package.json` is provided by
+the Muse runtime environment (it is referenced as a local file
+dependency there), so the root snapshot is a faithful source record of
+the Space. For a standalone deployable web app, use
+[`cloudflare/`](cloudflare/) — it has no Muse dependency and runs on
+Cloudflare Workers + D1.
 
 ## Data
 
