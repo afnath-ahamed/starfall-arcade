@@ -23,5 +23,5 @@ not_found_handling = "single-page-application"
 binding = "DB"
 database_name = "starfall-db"
 # ⚠️ REPLACE THIS with the Database ID of your `starfall-db` D1 database.
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "593c258f-fe84-4d3e-97bb-f05388a0b7ed"
 migrations_dir = "migrations"
